@@ -1,0 +1,397 @@
+{
+    "info": {
+      "name": "Marketplace API",
+      "_postman_id": "b4f4e3d0-0000-0000-0000-marketplace-api",
+      "description": "Postman collection for Marketplace backend (Express + Prisma).\n\nSet `base_url` and `token` in collection variables.\n\nFlow:\n1. Register\n2. Login (copy token to collection variable)\n3. Seed products\n4. Use product list/search\n5. Add to cart\n6. Checkout\n7. View orders",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+      {
+        "key": "base_url",
+        "value": "http://localhost:4000/api"
+      },
+      {
+        "key": "token",
+        "value": ""
+      }
+    ],
+    "item": [
+      {
+        "name": "Auth",
+        "item": [
+          {
+            "name": "Register",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}"
+              },
+              "url": {
+                "raw": "{{base_url}}/auth/register",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "auth",
+                  "register"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Login",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}"
+              },
+              "url": {
+                "raw": "{{base_url}}/auth/login",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "auth",
+                  "login"
+                ]
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "// Auto-set token variable on successful login",
+                    "if (pm.response.code === 200) {",
+                    "  const data = pm.response.json();",
+                    "  if (data.token) {",
+                    "    pm.collectionVariables.set('token', data.token);",
+                    "  }",
+                    "}"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Products",
+        "item": [
+          {
+            "name": "Seed Products (dev only)",
+            "request": {
+              "method": "POST",
+              "header": [],
+              "url": {
+                "raw": "{{base_url}}/products/seed",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "products",
+                  "seed"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "List Products (no filter)",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{base_url}}/products",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "products"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Search / Filter Products",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{base_url}}/products?search=phone&sort=newest&minPrice=1000000&maxPrice=9000000",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "products"
+                ],
+                "query": [
+                  {
+                    "key": "search",
+                    "value": "phone"
+                  },
+                  {
+                    "key": "sort",
+                    "value": "newest"
+                  },
+                  {
+                    "key": "minPrice",
+                    "value": "1000000"
+                  },
+                  {
+                    "key": "maxPrice",
+                    "value": "9000000"
+                  }
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Get Product by ID",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{base_url}}/products/1",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "products",
+                  "1"
+                ]
+              }
+            },
+            "response": []
+          }
+        ]
+      },
+      {
+        "name": "Cart",
+        "item": [
+          {
+            "name": "Get Cart Items",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}",
+                  "type": "text"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/cart",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "cart"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Add to Cart",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}",
+                  "type": "text"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"productId\": 1,\n  \"quantity\": 1\n}"
+              },
+              "url": {
+                "raw": "{{base_url}}/cart",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "cart"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Update Cart Item Quantity",
+            "request": {
+              "method": "PATCH",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}",
+                  "type": "text"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"quantity\": 2\n}"
+              },
+              "url": {
+                "raw": "{{base_url}}/cart/1",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "cart",
+                  "1"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Delete Cart Item",
+            "request": {
+              "method": "DELETE",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}",
+                  "type": "text"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/cart/1",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "cart",
+                  "1"
+                ]
+              }
+            },
+            "response": []
+          }
+        ]
+      },
+      {
+        "name": "Orders",
+        "item": [
+          {
+            "name": "Checkout (all cart items)",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}",
+                  "type": "text"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"cartItemIds\": []\n}\n\n// If cartItemIds is empty or omitted, backend will usually checkout all items.\n// For partial checkout, send an array of cart item IDs.\n"
+              },
+              "url": {
+                "raw": "{{base_url}}/orders/checkout",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "orders",
+                  "checkout"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Checkout (partial items)",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}",
+                  "type": "text"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"cartItemIds\": [1, 2]\n}"
+              },
+              "url": {
+                "raw": "{{base_url}}/orders/checkout",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "orders",
+                  "checkout"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Order History",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}",
+                  "type": "text"
+                }
+              ],
+              "url": {
+                "raw": "{{base_url}}/orders",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "orders"
+                ]
+              }
+            },
+            "response": []
+          }
+        ]
+      }
+    ]
+  }
+  
